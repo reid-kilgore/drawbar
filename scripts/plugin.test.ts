@@ -82,6 +82,19 @@ describe("plugin manifest & bin", () => {
 const COMMANDS: string[] = ["drawbar-setup", "drawbar-design", "drawbar-plan", "drawbar-work", "drawbar-learn", "drawbar-ship"];
 const AGENTS: string[] = ["design-reviewer", "code-reviewer", "security-reviewer", "drawbar-story-lead", "story-implementer"];
 
+describe("shell fences run under zsh as well as bash", () => {
+  // 2026-12-07, signuproles ship session: section 4's fence used bash's indirect expansion, zsh refused it with "bad substitution",
+  // and the fence's EXIT trap then emptied the four input files. The Bash tool on these laptops runs zsh.
+  test("no command or agent file uses bash-only indirect expansion", () => {
+    for (const dir of ["commands", "agents"]) {
+      for (const f of readdirSync(join(root, dir)).filter((x) => x.endsWith(".md"))) {
+        const txt = readFileSync(join(root, dir, f), "utf8");
+        expect({ file: `${dir}/${f}`, uses: (txt.match(/\$\{![A-Za-z_]/g) ?? []).length }).toEqual({ file: `${dir}/${f}`, uses: 0 });
+      }
+    }
+  });
+});
+
 describe("command frontmatter", () => {
   for (const name of COMMANDS) {
     test(`${name} has valid frontmatter`, () => {
@@ -2373,7 +2386,7 @@ describe("PCO-370 R3b: §4's executable stacked-PR fence", () => {
   // flows on into `--head` / the stack entry. Both loop bodies are pinned here, generically, so
   // a third loop cannot be added without one.
   test('CRITICAL 3: BOTH assert loops keep the not-empty AND not-"null" conjuncts, and refuse by exiting', () => {
-    const bodies = [...code().matchAll(/^for v in [A-Z0-9_ ]+; do\n  val="\$\{!v\}"\n  ([^\n]*)$/gm)].map((m) => m[1]!);
+    const bodies = [...code().matchAll(/^for v in [A-Z0-9_ ]+; do\n  eval "val=\\\$\{\$v\}"[^\n]*\n  ([^\n]*)$/gm)].map((m) => m[1]!);
     expect(bodies.length, "expected exactly two `for v in …; do` assert loops in §4's fence").toBe(2);
     for (const body of bodies) {
       expect(body, `an assert loop body is not the two-conjunct fail-closed form: ${body}`).toMatch(

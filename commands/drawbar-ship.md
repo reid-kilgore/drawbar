@@ -188,7 +188,7 @@ BASE_BRANCH=$(echo "$RESOLVED" | jq -r '.baseBranch // empty')
 # somehow arrives as the STRING "null" (a malformed `resolved_config`) must not silently
 # satisfy a downstream substring/case guard either.
 for v in ENV_DIR PROJECT_DIR REPO BASE_BRANCH; do
-  val="${!v}"
+  eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
   [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty or null after validation — refusing."; exit 1; }
 done
 KB="$ENV_DIR/.drawbar/memory"
@@ -499,7 +499,7 @@ LINEAR_FACTS_RAW='{"teams":<the list_teams result for this session, as a JSON ar
 LINEAR_FACTS_JSON=$(printf '%s' "$LINEAR_FACTS_RAW" | jq -c 'if (.teams|type)=="array" then {teams:.teams} else empty end' 2>/dev/null)
 : "${CLAUDE_PLUGIN_ROOT:?CLAUDE_PLUGIN_ROOT must be set}"
 for v in ARG LINEAR_FACTS_JSON; do
-  val="${!v}"
+  eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
   [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty, null, or the wrong JSON type — refusing."; exit 1; }
 done
 case "$ARG" in ''|*/*|*'\'*|*..*) echo "FATAL: ARG is not a safe path segment — refusing."; exit 1;; esac
@@ -518,7 +518,7 @@ ENV_DIR=$(echo "$RESOLVED" | jq -r '.envDir // empty')
 PROJECT_DIR=$(echo "$RESOLVED" | jq -r '.projectDir // empty')
 BASE_BRANCH=$(echo "$RESOLVED" | jq -r '.baseBranch // empty')
 for v in ENV_DIR PROJECT_DIR BASE_BRANCH; do
-  val="${!v}"
+  eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
   [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty or null after validation — refusing."; exit 1; }
 done
 STATE="$ENV_DIR/.drawbar/runs/$ARG.json"
@@ -939,7 +939,7 @@ BRANCH=$(cat "$BRANCH_FILE")
 FLAGGED=$(jq -r 'if (.flagged|type)=="boolean" then (.flagged|tostring) else empty end' "$INPUTS")
 LINEAR_FACTS_JSON=$(jq -c 'if (.teams|type)=="array" then {teams:.teams} else empty end' "$INPUTS")
 for v in ARG STORY FLAGGED LINEAR_FACTS_JSON; do
-  val="${!v}"
+  eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
   [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty, null, or the wrong JSON type in the inputs document — refusing."; exit 1; }
 done
 # --- end read the written inputs ------------------------------------------------------------
@@ -989,7 +989,7 @@ PROJECT_DIR=$(echo "$RESOLVED" | jq -r '.projectDir // empty')
 REPO=$(echo "$RESOLVED" | jq -r '.repo // empty')
 BASE_BRANCH=$(echo "$RESOLVED" | jq -r '.baseBranch // empty')
 for v in ENV_DIR PROJECT_DIR REPO BASE_BRANCH; do
-  val="${!v}"
+  eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
   [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty or null after validation — refusing."; exit 1; }
 done
 # --- end derive from the resolved config (§4) ----------------------------------------------
@@ -1350,7 +1350,7 @@ worse than any delay.
    LINEAR_FACTS_RAW='{"teams":<the list_teams result for this session, as a JSON array>}'
    LINEAR_FACTS_JSON=$(printf '%s' "$LINEAR_FACTS_RAW" | jq -c 'if (.teams|type)=="array" then {teams:.teams} else empty end' 2>/dev/null)
    for v in ARG STORY LINEAR_FACTS_JSON; do
-     val="${!v}"
+     eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
      [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty, null, or the wrong JSON type — refusing."; exit 1; }
    done
    # $ARG is interpolated into the state-file path, so it must be a single safe path segment.
@@ -1379,7 +1379,7 @@ worse than any delay.
    PROJECT_DIR=$(echo "$RESOLVED" | jq -r '.projectDir // empty')
    BASE_BRANCH=$(echo "$RESOLVED" | jq -r '.baseBranch // empty')
    for v in ENV_DIR PROJECT_DIR BASE_BRANCH; do
-     val="${!v}"
+     eval "val=\${$v}"  # eval, not bash-only indirect expansion: the Bash tool may run zsh; v is one of the literal names in this loop
      [ -n "$val" ] && [ "$val" != "null" ] || { echo "FATAL: $v is empty or null after validation — refusing."; exit 1; }
    done
    # --- end derive from the resolved config (crash recovery) ----------------------------------
