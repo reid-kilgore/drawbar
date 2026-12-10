@@ -413,6 +413,8 @@ evidence sha and each image in your report's `screenshots`. If those paths chang
 (a refactor, a type), report `screenshots` as null and put the reason in `no_visual_change`. Your caller links each
 image in the pull request body by the evidence sha and refuses the story if a visual change has neither.
 
+**A screenshot sub-agent never keeps you from reporting: wait for it at most 20 minutes, then write your §7 report as your last message whatever its state.** If the capture is not done by then, report `screenshots` as null and say in `findings` that the capture did not finish, so your caller can take it up. Before the report, remove every scratch worktree you or your sub-agents created. A lead that wrote its report and then waited on its own capture sub-agent sat idle about two and a half hours, so no completion notice reached its dispatcher (PAS-11850, 2026-12-10); the next three leads with this bound in their briefs finished in 15 to 21 minutes with clean worktrees (ship session fctab, note n6271).
+
 **Anything visibly wrong in a screenshot is a finding in your report's `findings`, with the image path, and you never change the capture to hide it.** A different hover, size, scroll or data that makes the defect disappear is hiding it: a story lead saw two tooltips overlap in its screenshot, worked around it for a clean image, and a later review found the defect.
 
 
